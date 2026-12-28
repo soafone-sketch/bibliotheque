@@ -1,0 +1,7 @@
+.env
+/data/
+/android/out/
+/android/cle/
+*.keystore
+*.jks
+*.sql.gz
