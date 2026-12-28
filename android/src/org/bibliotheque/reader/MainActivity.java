@@ -53,7 +53,7 @@ import java.util.UUID;
 
 /** Client Android de la bibliothèque : le site, avec ce qu'un navigateur ne fait pas (partage de fichiers, barres, écran allumé). */
 public class MainActivity extends Activity {
-    static final int VERSION = 2;                       // = versionCode
+    static final int VERSION = 3;                       // = versionCode
     static final int REQ_FILES = 1, REQ_STORAGE = 2;
 
     private FrameLayout root;
@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
         if (n == null) n = u.getLastPathSegment();
         if (n == null) n = "livre";
         String t = getContentResolver().getType(u);
-        if (n.lastIndexOf('.') < 0) n += "application/pdf".equals(t) ? ".pdf" : "application/epub+zip".equals(t) ? ".epub" : t != null && t.contains("markdown") ? ".md" : "";
+        if (n.lastIndexOf('.') < 0) n += "application/pdf".equals(t) ? ".pdf" : "application/epub+zip".equals(t) ? ".epub" : t != null && t.contains("markdown") ? ".md" : t != null && t.matches(".*(comicbook|cb[rz]).*") ? ".cbz" : "";
         return n;
     }
 

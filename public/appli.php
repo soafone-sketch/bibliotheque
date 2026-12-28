@@ -31,7 +31,7 @@ page_head('Application Android', ['nav' => 'account']);
   <h2 class="sec">Ce qu'elle ajoute</h2>
   <div class="panel"><ol class="steps" style="list-style:disc">
     <li>Pour changer de serveur ou de compte, déconnectez-vous : l'écran de connexion revient.</li>
-    <li>Depuis vos fichiers, « Partager » puis « Bibliothèque » ajoute un PDF, un EPUB ou un fichier Markdown.</li>
+    <li>Depuis vos fichiers, « Partager » puis « Bibliothèque » ajoute un PDF, un EPUB, une BD (CBZ, CBR) ou un fichier Markdown.</li>
     <li>L'écran reste allumé pendant la lecture, et votre position est la même que sur le site.</li>
   </ol></div>
 </main>

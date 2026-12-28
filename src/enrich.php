@@ -584,6 +584,7 @@ function enrich_book(int $id, bool $reset = false): array {
         elseif ($old && $r['published'] && !$r['work_url'] && year_of($r['published']) > $old) $r['published'] = $b['published'];
     }
     // on garde les champs corrigés à la main, et l'ancienne valeur quand la recherche ne trouve rien
+    if ($b['format'] === 'cbz') $r['genres'] = clean_genres([...$r['genres'], 'Bande dessinée']);
     $r['genres'] = implode(',', $r['genres']) ?: null;
     $manual = array_filter(explode(',', (string)$b['manual']));
     if (in_array('summary', $manual, true) || (!$r['summary'] && !$reset)) { $r['summary'] = $b['summary']; $r['summary_src'] = $b['summary_src']; }
@@ -594,6 +595,7 @@ function enrich_book(int $id, bool $reset = false): array {
               visuals = ?, genres = ?, meta_sources = ?, meta_status = ?, meta_at = ? WHERE id = ?', [
         $r['summary'], $r['summary_src'], $r['published'], $r['isbn'], $r['author_name'], $r['author_url'], $authorImg, $r['work_url'],
         json_encode($visuals), $r['genres'], implode(', ', array_unique($r['sources'])), $found ? 'ok' : 'none', now_utc(), $id]);
-    if (!$b['cover_bnf']) save_bnf_cover(['id' => $id, 'isbn' => $r['isbn']], $r['covers']);
+    // une BD garde sa première page : la BnF pourrait proposer la couverture du roman adapté
+    if (!$b['cover_bnf'] && $b['format'] !== 'cbz') save_bnf_cover(['id' => $id, 'isbn' => $r['isbn']], $r['covers']);
     return ['ok' => true, 'found' => count($found), 'visuals' => count($visuals), 'work' => (bool)$r['work_url'], 'author' => $r['author_name']];
 }

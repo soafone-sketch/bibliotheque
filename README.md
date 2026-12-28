@@ -1,8 +1,9 @@
 # Bibliothèque
 
-Une bibliothèque de livres numériques à installer chez soi : on y dépose des PDF, des EPUB et des fichiers Markdown, et on les lit dans le navigateur, sur ordinateur, tablette ou téléphone.
+Une bibliothèque de livres numériques à installer chez soi : on y dépose des PDF, des EPUB, des bandes dessinées (CBZ, CBR) et des fichiers Markdown, et on les lit dans le navigateur, sur ordinateur, tablette ou téléphone.
 
 - **Lecture** : reprise à la bonne page sur tous vos appareils, police, taille et thème réglables. Le texte des PDF peut être remis en forme comme un vrai ebook.
+- **Bandes dessinées** : une page par écran ou en pleine largeur, chargées au fur et à mesure pour s'ouvrir vite même quand le fichier est gros.
 - **Fiches** : résumé, auteur, date, ISBN, genre et couverture, cherchés automatiquement sur Wikipédia, Wikidata, Open Library et la BnF.
 - **Recherche** par titre et auteur, filtres par genre, année et auteur.
 - **Comptes** : l'administrateur invite les lecteurs. Il n'y a pas d'inscription libre.
@@ -100,7 +101,7 @@ Ouvrez `http://localhost:8088` (ou l'adresse mise dans `APP_URL`). La page « Bi
 
 ## 4. Ajouter des livres et des lecteurs
 
-**Des livres** : sur la page d'accueil, cliquez sur **Ajouter des livres** ou glissez-y vos fichiers PDF, EPUB ou `.md`. Gardez la page ouverte jusqu'à la fin : la fiche de chaque livre est cherchée juste après l'envoi. Si elle est fausse ou incomplète, ouvrez le livre, puis **Modifier la fiche**. Les champs corrigés à la main ne sont plus remplacés automatiquement.
+**Des livres** : sur la page d'accueil, cliquez sur **Ajouter des livres** ou glissez-y vos fichiers PDF, EPUB, CBZ, CBR ou `.md`. Gardez la page ouverte jusqu'à la fin : la fiche de chaque livre est cherchée juste après l'envoi. Si elle est fausse ou incomplète, ouvrez le livre, puis **Modifier la fiche**. Les champs corrigés à la main ne sont plus remplacés automatiquement.
 
 ![Fiche d'un livre : couverture, auteur, genre, date, résumé et bouton Reprendre la lecture](docs/fiche.webp)
 
@@ -108,13 +109,19 @@ Pendant la lecture, le bouton **Aa** en haut à droite règle le thème, la poli
 
 ![Page de lecture en thème sépia, avec le panneau de réglages ouvert](docs/lecture.webp)
 
+**Des bandes dessinées** : ajoutez vos CBZ et CBR comme les autres livres. Un CBR est converti en CBZ dans votre navigateur au moment de l'ajout, sans recompresser les images. C'est donc un CBZ que propose ensuite le bouton **Télécharger**. Si le fichier contient un `ComicInfo.xml`, le titre, l'auteur et le résumé en sont tirés.
+
+Dans la liseuse, tournez les pages avec les flèches du clavier, la molette ou en touchant les bords de l'écran. Le bouton **Aa** permet de choisir entre **Page entière** et **Pleine largeur**, avec un zoom.
+
+![Lecture d'une bande dessinée en page entière, avec le choix de la taille des pages](docs/bd.webp)
+
 **Des lecteurs** : dans **Administration**, créez un compte avec l'e-mail de la personne. Sans envoi d'e-mails configuré, un lien s'affiche en haut de la page : transmettez-le vous-même. Il est valable 7 jours et permet de choisir son mot de passe.
 
 ![Administration : le lien d'invitation en haut, la création de compte à gauche, la liste des comptes à droite](docs/administration.webp)
 
 Tous les lecteurs voient tous les livres et peuvent en ajouter. Chacun a sa propre progression. Seuls l'administrateur et la personne qui a ajouté un livre peuvent en modifier la fiche.
 
-Les EPUB protégés par DRM ne peuvent pas être lus. Un PDF scanné, sans texte, se lit en mode page seulement.
+Les EPUB protégés par DRM ne peuvent pas être lus. Un PDF scanné, sans texte, se lit en mode page seulement. Les CBR protégés par un mot de passe ou découpés en plusieurs parties sont refusés, avec un message qui le dit.
 
 ## 5. Y accéder depuis les autres appareils
 
@@ -249,5 +256,5 @@ Pour voir les messages d'erreur : `docker compose logs web` ou `docker compose l
 
 PHP 8.4 avec Apache, et MariaDB 11.4. Les bibliothèques et polices suivantes sont incluses, chacune sous sa propre licence :
 
-- [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [JSZip](https://github.com/Stuk/jszip) (MIT ou GPLv3), [marked](https://github.com/markedjs/marked) (MIT), [DOMPurify](https://github.com/cure53/DOMPurify) (Apache 2.0 ou MPL 2.0) ;
+- [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [JSZip](https://github.com/Stuk/jszip) (MIT ou GPLv3), [marked](https://github.com/markedjs/marked) (MIT), [DOMPurify](https://github.com/cure53/DOMPurify) (Apache 2.0 ou MPL 2.0), [node-unrar-js](https://github.com/YuJianrong/node-unrar.js) (MIT), qui contient UnRAR d'Alexander Roshal ([licence UnRAR](public/assets/vendor/unrar-licence.txt), qui interdit de s'en servir pour créer un compresseur RAR) ;
 - polices Literata, Source Serif 4, EB Garamond, Atkinson Hyperlegible, Lexend et Inter (SIL Open Font License).

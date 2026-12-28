@@ -33,7 +33,14 @@ case 'upload': {
     }
     if ($f['size'] > MAX_UPLOAD_MB * 1048576) out(['error' => 'Fichier trop gros (max ' . MAX_UPLOAD_MB . ' Mo)'], 413);
     $format = detect_format($f['tmp_name'], (string)$f['name']);
-    if (!$format) out(['error' => 'Format non reconnu : seuls les PDF, EPUB et Markdown (.md) sont acceptés'], 415);
+    if (!$format && file_get_contents($f['tmp_name'], false, null, 0, 4) === 'Rar!') out(['error' => 'Les CBR se convertissent dans le navigateur : rechargez la page, puis ajoutez de nouveau la BD'], 415);
+    if (!$format) out(['error' => 'Format non reconnu : seuls les PDF, EPUB, Markdown (.md), CBZ et CBR sont acceptés'], 415);
+    $comicPages = 0;
+    if ($format === 'cbz') {
+        require __DIR__ . '/../src/comic.php';
+        $comicPages = count(comic_pages($f['tmp_name']));
+        if (!$comicPages) out(['error' => 'Aucune image lisible dans cette BD'], 415);
+    }
     if ($format === 'md') {
         if ($f['size'] > 20 * 1048576) out(['error' => 'Fichier Markdown trop gros (max 20 Mo)'], 413);
         $txt = file_get_contents($f['tmp_name']);
@@ -51,7 +58,7 @@ case 'upload': {
     $title = trim(mb_substr((string)($_POST['title'] ?? ''), 0, 255));
     if ($title === '') $title = preg_replace('/\.[a-z0-9]+$/i', '', basename((string)$f['name']));
     $author = trim(mb_substr((string)($_POST['author'] ?? ''), 0, 255));
-    $pages = max(0, min(100000, (int)($_POST['pages'] ?? 0)));
+    $pages = $comicPages ?: max(0, min(100000, (int)($_POST['pages'] ?? 0)));
     $desc = trim(mb_substr(strip_tags((string)($_POST['desc'] ?? '')), 0, 5000));
 
     if (!(is_uploaded_file($f['tmp_name']) ? move_uploaded_file($f['tmp_name'], DATA_DIR . '/uploads/' . $file) : rename($f['tmp_name'], DATA_DIR . '/uploads/' . $file))) out(['error' => "Impossible d'enregistrer le fichier sur le disque"], 500);
@@ -69,6 +76,10 @@ case 'upload': {
             q('UPDATE books SET has_cover = 1 WHERE id = ?', [$id]);
         }
     }
+    if ($format === 'cbz') {
+        q('UPDATE books SET genres = ? WHERE id = ?', ['Bande dessinée', $id]);
+        comic_plan($id, DATA_DIR . '/uploads/' . $file);   // prépare l'ouverture dans la liseuse
+    }
     out(['ok' => true, 'id' => $id, 'title' => $title, 'format' => $format]);
 }
 
@@ -85,7 +96,7 @@ case 'progress': {
 
 case 'prefs': {
     $j = body_json(4000);
-    $allowed = ['skin', 'font', 'fs', 'lh', 'mw', 'just', 'indent', 'zoom', 'tint', 'taps'];
+    $allowed = ['skin', 'font', 'fs', 'lh', 'mw', 'just', 'indent', 'zoom', 'tint', 'taps', 'bd'];
     $p = array_intersect_key($j, array_flip($allowed));
     q('UPDATE users SET prefs = ? WHERE id = ?', [json_encode($p), $u['id']]);
     out(['ok' => true]);

@@ -64,7 +64,7 @@ page_head($b['title'], ['nav' => 'lib']);
     </section>
 
     <section class="info">
-      <p class="kicker"><?= e($fmt) ?> · <?= $b['format'] === 'pdf' ? '' : '≈ ' ?><?= (int)$b['pages'] ?> pages</p>
+      <p class="kicker"><?= e($fmt) ?> · <?= exact_pages($b['format']) ? '' : '≈ ' ?><?= (int)$b['pages'] ?> pages</p>
       <h1><?= e($b['title']) ?></h1>
       <?php if ($author): ?>
       <p class="byline">

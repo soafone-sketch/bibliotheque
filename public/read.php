@@ -1,11 +1,16 @@
 <?php
 require __DIR__ . '/../src/bootstrap.php';
 $u = require_login();
-$b = q('SELECT id, title, author, pages, format FROM books WHERE id = ?', [(int)($_GET['id'] ?? 0)])->fetch();
+$b = q('SELECT id, title, author, pages, format, file FROM books WHERE id = ?', [(int)($_GET['id'] ?? 0)])->fetch();
 if (!$b) { flash("Ce livre n'existe plus.", 'err'); redirect('/'); }
 $p = q('SELECT pos FROM progress WHERE user_id = ? AND book_id = ?', [$u['id'], $b['id']])->fetchColumn();
+$comic = $b['format'] === 'cbz';
 $fromStart = !empty($_GET['debut']);   // « Recommencer » depuis la fiche
 $book = ['id' => (int)$b['id'], 'title' => $b['title'], 'pages' => (int)$b['pages'], 'format' => $b['format'], 'pos' => ($p && !$fromStart) ? json_decode($p, true) : null, 'csrf' => csrf_token()];
+if ($comic) {
+    require __DIR__ . '/../src/comic.php';
+    $book['plan'] = comic_plan((int)$b['id'], DATA_DIR . '/uploads/' . $b['file']);   // taille de chaque page
+}
 page_head($b['title'], ['bare' => true, 'css' => ['/assets/reader.css']]);
 ?>
 <div id="reader">
@@ -35,6 +40,6 @@ page_head($b['title'], ['bare' => true, 'css' => ['/assets/reader.css']]);
 readfile(__DIR__ . '/../src/reader_panels.html');
 ?>
 <script>window.BOOK = <?= json_encode($book, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;</script>
-<?php page_foot($b['format'] === 'pdf'
+<?php page_foot($comic ? ['/assets/reader.js'] : ($b['format'] === 'pdf'
     ? ['/assets/vendor/pdf.min.js', '/assets/reflow.js', '/assets/reader.js']
-    : ['/assets/vendor/jszip.min.js', '/assets/vendor/marked.min.js', '/assets/vendor/purify.min.js', '/assets/ebook.js', '/assets/reader.js']);
+    : ['/assets/vendor/jszip.min.js', '/assets/vendor/marked.min.js', '/assets/vendor/purify.min.js', '/assets/ebook.js', '/assets/reader.js']));

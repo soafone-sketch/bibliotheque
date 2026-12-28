@@ -6,7 +6,8 @@ const fr = s => s.replace(/\s+([:;!?»])/g, '\u202F$1').replace(/«\s+/g, '«\u2
 const lib = window.pdfjsLib;
 if (lib) lib.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdf.worker.min.js';
 const B = window.BOOK; // { id, title, pages, format, pos, csrf }
-const FMT = B.format || 'pdf';      // pdf | epub | md
+const FMT = B.format || 'pdf';      // pdf | epub | md | cbz
+const COMIC = FMT === 'cbz';        // BD : uniquement le mode page, en images
 let ready = false, nParts = 0, ebookToc = null, anchorMap = new Map();
 
 /* ---------- appels au serveur ---------- */
@@ -23,7 +24,7 @@ const FONTS = [
   ['Literata', '"Literata",Georgia,serif'], ['Source Serif', '"Source Serif 4",Georgia,serif'], ['Garamond', '"EB Garamond",Garamond,serif'],
   ['Atkinson', '"Atkinson Hyperlegible",system-ui,sans-serif'], ['Lexend', '"Lexend",system-ui,sans-serif'], ['Système', 'system-ui,-apple-system,"Segoe UI",sans-serif']
 ];
-const DEF = { skin: 'auto', font: 0, fs: 20, lh: 1.6, mw: 36, just: true, indent: true, zoom: 100, tint: true, taps: true };
+const DEF = { skin: 'auto', font: 0, fs: 20, lh: 1.6, mw: 36, just: true, indent: true, zoom: 100, tint: true, taps: true, bd: 'ecran' };
 let P = { ...DEF };
 // préférences : celles du compte (serveur), à défaut celles de cet appareil
 let local = {};
@@ -44,12 +45,16 @@ function effSkin() {
   if (t === 'dark' || t === 'light') return t;
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
+const fitted = () => COMIC && P.bd !== 'largeur';   // une page de BD = un écran
 function applyPrefs() {
   document.documentElement.dataset.skin = effSkin();
   const s = document.documentElement.style;
   s.setProperty('--ff', FONTS[P.font][1]); s.setProperty('--fs', P.fs + 'px'); s.setProperty('--lh', P.lh); s.setProperty('--mw', P.mw + 'em');
   $('text').classList.toggle('just', P.just); $('text').classList.toggle('indent', P.indent);
-  document.body.classList.toggle('tint', P.tint);
+  document.body.classList.toggle('tint', P.tint && !COMIC);
+  document.documentElement.classList.toggle('fit', fitted());
+  $('zoomGrp').hidden = fitted();
+  document.querySelectorAll('#bdFit button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.bd));
   $('fs').value = P.fs; $('fsV').textContent = P.fs + ' px';
   $('lh').value = P.lh; $('lhV').textContent = (+P.lh).toFixed(2).replace('.', ',');
   $('mw').value = P.mw; $('mwV').textContent = P.mw < 31 ? 'Étroite' : P.mw < 42 ? 'Moyenne' : 'Large';
@@ -69,6 +74,7 @@ let pageEls = [], ratio = 0.7071;
 
 /* ---------- ouverture du livre ---------- */
 async function openBook() {
+  if (COMIC) return openComic();
   $('prep').hidden = false; $('prepTxt').textContent = 'Chargement du livre…';
   let buf;
   try {
@@ -99,6 +105,16 @@ async function openBook() {
   }
   mode = start;
   await setMode(start, pos);
+}
+/* BD : les images arrivent une par une, sans télécharger toute l'archive */
+async function openComic() {
+  document.querySelector('.seg').hidden = true;
+  $('bdOpts').hidden = false; $('tintRow').hidden = true;
+  if (!B.plan?.length) { $('prepTxt').textContent = 'Impossible d’ouvrir cette BD : aucune image lisible.'; return; }
+  doc = { numPages: B.plan.length };
+  nParts = doc.numPages; ready = true;
+  $('prep').hidden = true;
+  await setMode('page', B.pos || {});
 }
 /* EPUB et Markdown : uniquement le mode texte */
 async function openEbook(buf) {
@@ -223,7 +239,9 @@ let pageObs = null, rendering = new Map();
 function buildPages() {
   const n = doc.numPages;
   $('pages').style.setProperty('--pw', Math.round(860 * P.zoom / 100) + 'px');
-  $('pages').innerHTML = Array.from({ length: n }, (_, i) => `<div class="pg" data-n="${i + 1}" style="aspect-ratio:${ratio}"><canvas></canvas></div>`).join('');
+  $('pages').innerHTML = COMIC
+    ? B.plan.map(([w, h], i) => `<div class="pg bd" style="--ar:${w && h ? w / h : ratio}"><img alt="Page ${i + 1}" draggable="false"></div>`).join('')
+    : Array.from({ length: n }, (_, i) => `<div class="pg" data-n="${i + 1}" style="aspect-ratio:${ratio}"><canvas></canvas></div>`).join('');
   pageEls = [...$('pages').children];
   pageObs?.disconnect();
   pageObs = new IntersectionObserver(es => es.forEach(e => {
@@ -234,6 +252,13 @@ function buildPages() {
   buildToc();
 }
 async function drawPage(i) {
+  if (COMIC) {
+    const el = pageEls[i], im = el?.firstChild; if (!im || im.getAttribute('src')) return;
+    im.onload = () => el.style.setProperty('--ar', im.naturalWidth / im.naturalHeight);
+    im.onerror = () => el.classList.add('ko');
+    im.src = `/page.php?id=${B.id}&n=${i}`;
+    return;
+  }
   const el = pageEls[i]; if (!el || el.dataset.w == el.clientWidth) return;
   rendering.get(i)?.cancel();
   const pg = await doc.getPage(i + 1);
@@ -249,6 +274,7 @@ async function drawPage(i) {
   el.dataset.w = w;
 }
 function dropPage(i) {
+  if (COMIC) { const im = pageEls[i]?.firstChild; if (im) { im.onload = im.onerror = null; im.removeAttribute('src'); } return; }
   const el = pageEls[i]; if (!el || !el.dataset.w) return;
   rendering.get(i)?.cancel();
   const cv = el.querySelector('canvas'); cv.width = 0; cv.height = 0; delete el.dataset.w;
@@ -259,7 +285,7 @@ function curPage() {
   const r = pageEls[best]?.getBoundingClientRect();
   return { p: best, f: r ? Math.max(0, Math.min(1, (y - r.top) / r.height)) : 0 };
 }
-function goPage(p, f = 0) { const el = pageEls[p]; if (!el) return; quietUntil = Date.now() + 400; const r = el.getBoundingClientRect(); scrollTo(0, scrollY + r.top + r.height * f - innerHeight * 0.35 + (f ? 0 : innerHeight * 0.35 - 64)); }
+function goPage(p, f = 0) { const el = pageEls[p]; if (!el) return; quietUntil = Date.now() + 400; const r = el.getBoundingClientRect(); if (fitted()) { scrollTo(0, scrollY + r.top); return; } scrollTo(0, scrollY + r.top + r.height * f - innerHeight * 0.35 + (f ? 0 : innerHeight * 0.35 - 64)); }
 function rezoom() {
   if (mode !== 'page') return;
   const keep = curPage();
@@ -349,12 +375,13 @@ function buildToc() {
     items = '<h4>Sommaire</h4>' + heads.map(h => `<a href="#" data-b="${h.i}" class="${h.level === 2 && heads.some(x => x.level === 1) ? 'l2' : ''}"><span>${esc(h.text.length > 80 ? h.text.slice(0, 78) + '…' : h.text)}</span><span>${FMT === 'pdf' ? h.page + 1 : ''}</span></a>`).join('');
   }
   $('toc').innerHTML = items || '<h4>Sommaire</h4>';
-  if (!items && FMT === 'pdf') outlineToc();
+  if (!items && doc) outlineToc();
   else if (!items) $('toc').innerHTML += '<p style="padding:8px 12px;color:var(--mut);font-size:14px">Ce livre n’a pas de titres de chapitres.</p>';
 }
 async function outlineToc() {
   let out = [];
-  try {
+  if (COMIC) { B.plan.forEach(([, , dir], p) => { if (dir && dir !== B.plan[p - 1]?.[2]) out.push({ t: dir, p, lvl: 0 }); }); if (out.length < 2) out = []; }   // un dossier = un chapitre
+  else try {
     const ol = await doc.getOutline();
     const walk = async (arr, lvl) => { for (const o of arr || []) { let p = null; try { const dest = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; if (dest) p = await doc.getPageIndex(dest[0]); } catch (e) {} if (p !== null) out.push({ t: o.title, p, lvl }); if (lvl < 1) await walk(o.items, lvl + 1); } };
     await walk(ol, 0);
@@ -396,6 +423,7 @@ $('fsP').onclick = () => keepPlace(() => { P.fs = Math.min(32, P.fs + 1); applyP
 ['just', 'indent'].forEach(k => $(k).onchange = () => keepPlace(() => { P[k] = $(k).checked; applyPrefs(); }));
 $('tint').onchange = () => { P.tint = $('tint').checked; applyPrefs(); };
 $('taps').onchange = () => { P.taps = $('taps').checked; applyPrefs(); };
+$('bdFit').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === P.bd) return; const { p } = curPage(); P.bd = b.dataset.v; applyPrefs(); requestAnimationFrame(() => goPage(p)); };
 $('zoom').oninput = () => { P.zoom = +$('zoom').value; applyPrefs(); rezoom(); };
 $('zM').onclick = () => { P.zoom = Math.max(50, P.zoom - 10); applyPrefs(); rezoom(); };
 $('zP').onclick = () => { P.zoom = Math.min(200, P.zoom + 10); applyPrefs(); rezoom(); };
@@ -413,18 +441,28 @@ addEventListener('scroll', () => {
   });
 }, { passive: true });
 function turn(dir) {
+  if (fitted()) { document.body.classList.add('calm'); goPage(Math.max(0, Math.min(doc.numPages - 1, curPage().p + dir))); return; }
   const h = innerHeight - (document.body.classList.contains('calm') ? 0 : 120);
   const step = Math.max(200, h - parseFloat(getComputedStyle($('text')).fontSize) * P.lh * 1.5);
   scrollBy({ top: dir * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
+// BD en page entière : la molette tourne une page par cran, le pavé tactile une page par geste (l'élan qui suit est ignoré)
+let wheelAt = 0, wheelTurn = 0;
+addEventListener('wheel', e => {
+  if (!fitted() || e.ctrlKey || !e.deltaY || e.target.closest('.sheet')) return;
+  e.preventDefault();
+  const now = Date.now(), gap = now - wheelAt; wheelAt = now;
+  if (now - wheelTurn < 250 || (gap < 180 && Math.abs(e.deltaY) < 80)) return;
+  wheelTurn = now; turn(Math.sign(e.deltaY));
+}, { passive: false });
 addEventListener('keydown', e => {
   if ($('reader').hidden || e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') { if (!$('settings').hidden || !$('toc').hidden) closeSheets(); else closeBook(); }
-  else if (['ArrowRight', 'PageDown', ' '].includes(e.key) && !e.shiftKey) { e.preventDefault(); mode === 'page' && e.key === 'ArrowRight' ? goPage(Math.min(doc.numPages - 1, curPage().p + 1)) : turn(1); }
-  else if (['ArrowLeft', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); mode === 'page' && e.key === 'ArrowLeft' ? goPage(Math.max(0, curPage().p - (curPage().f > 0.05 ? 0 : 1))) : turn(-1); }
+  else if (['ArrowRight', 'PageDown', ' '].includes(e.key) && !e.shiftKey) { e.preventDefault(); mode === 'page' && e.key === 'ArrowRight' && !fitted() ? goPage(Math.min(doc.numPages - 1, curPage().p + 1)) : turn(1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); mode === 'page' && e.key === 'ArrowLeft' && !fitted() ? goPage(Math.max(0, curPage().p - (curPage().f > 0.05 ? 0 : 1))) : turn(-1); }
   else if (e.key === '+' || e.key === '=') { if (mode === 'text') $('fsP').click(); else $('zP').click(); }
   else if (e.key === '-') { if (mode === 'text') $('fsM').click(); else $('zM').click(); }
-  else if (e.key === 't') $('mText').click(); else if (e.key === 'p' && FMT === 'pdf') $('mPage').click();
+  else if (e.key === 't' && !COMIC) $('mText').click(); else if (e.key === 'p' && FMT === 'pdf') $('mPage').click();
 });
 let ptr = null;
 addEventListener('pointerdown', e => { ptr = { x: e.clientX, y: e.clientY, t: Date.now(), type: e.pointerType }; });
@@ -446,6 +484,6 @@ document.addEventListener('visibilitychange', () => document.hidden && savePos(t
 applyPrefs();
 prefsReady = true;
 if (FMT === 'pdf' && !lib) $('prepTxt').textContent = 'La bibliothèque PDF n’a pas pu se charger.';
-else if (FMT !== 'pdf' && !(window.Ebook && window.DOMPurify)) $('prepTxt').textContent = 'Les bibliothèques EPUB/Markdown n’ont pas pu se charger.';
+else if (FMT !== 'pdf' && !COMIC && !(window.Ebook && window.DOMPurify)) $('prepTxt').textContent = 'Les bibliothèques EPUB/Markdown n’ont pas pu se charger.';
 else openBook();
 }

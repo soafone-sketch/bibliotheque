@@ -79,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             @unlink(DATA_DIR . '/uploads/' . basename($b['file']));
             foreach (array_merge([DATA_DIR . "/covers/{$b['id']}.jpg"], glob(DATA_DIR . "/covers/{$b['id']}-*.*") ?: []) as $f) @unlink($f);
             @unlink(DATA_DIR . "/reflow/{$b['id']}.json");
+            @unlink(DATA_DIR . "/reflow/{$b['id']}-bd.json");
             flash('« ' . $b['title'] . ' » a été supprimé.');
         }
         redirect('/admin.php#livres');

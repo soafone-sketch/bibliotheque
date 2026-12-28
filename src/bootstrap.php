@@ -108,8 +108,8 @@ function flash(?string $msg = null, string $kind = 'ok'): ?array {
 }
 /* Application Android : version proposée (= versionCode de l'APK), et version utilisée par le visiteur (0 = navigateur) */
 const APK_FILE = __DIR__ . '/../android/bibliotheque.apk';
-const APK_VERSION = 2;
-const APK_NAME = '2.0';
+const APK_VERSION = 3;
+const APK_NAME = '2.1';
 function app_version(): int { return preg_match('/BibliothequeApp\/(\d+)/', $_SERVER['HTTP_USER_AGENT'] ?? '', $m) ? (int)$m[1] : 0; }
 function client_ip(): string {
     $cf = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '';
@@ -190,18 +190,23 @@ const FORMATS = [
     'pdf'  => ['ext' => 'pdf',  'mime' => 'application/pdf',                'label' => 'PDF'],
     'epub' => ['ext' => 'epub', 'mime' => 'application/epub+zip',           'label' => 'EPUB'],
     'md'   => ['ext' => 'md',   'mime' => 'text/markdown; charset=utf-8',    'label' => 'Markdown'],
+    'cbz'  => ['ext' => 'cbz',  'mime' => 'application/vnd.comicbook+zip',   'label' => 'BD'],
 ];
-/** Reconnaît le format d'un fichier envoyé d'après son contenu (et son nom pour le Markdown). */
+/** Reconnaît le format d'un fichier envoyé d'après son contenu (et son nom pour le Markdown et les BD). */
 function detect_format(string $path, string $name): ?string {
     $fh = fopen($path, 'rb'); $head = (string)fread($fh, 4096); fclose($fh);
     if (str_contains(substr($head, 0, 1024), '%PDF-')) return 'pdf';
     if (str_starts_with($head, "PK\x03\x04")) {
         if (substr($head, 30, 28) === 'mimetypeapplication/epub+zip' || preg_match('/\.epub$/i', $name)) return 'epub';
+        if (preg_match('/\.cb[zr]$/i', $name)) return 'cbz';
         return null;
     }
     if (preg_match('/\.(md|markdown|mdown|mkd|txt)$/i', $name) && !str_contains($head, "\0")) return 'md';
     return null;
 }
+
+/** Formats dont le nombre de pages est exact (pour les autres, c'est une estimation). */
+function exact_pages(string $format): bool { return in_array($format, ['pdf', 'cbz'], true); }
 
 /** Peut modifier la fiche d'un livre : l'administrateur ou la personne qui l'a ajouté. */
 function can_edit_book(array $u, array $b): bool { return $u['role'] === 'admin' || (int)$b['uploaded_by'] === (int)$u['id']; }

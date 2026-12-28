@@ -1,5 +1,5 @@
 <?php
-// Envoie le fichier d'un livre (PDF, EPUB, Markdown) aux utilisateurs connectés uniquement.
+// Envoie le fichier d'un livre (PDF, EPUB, Markdown, BD) aux utilisateurs connectés uniquement.
 require __DIR__ . '/../src/bootstrap.php';
 require_login(true);
 session_write_close();

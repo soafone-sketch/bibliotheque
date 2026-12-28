@@ -21,9 +21,11 @@
     <label class="tg">Alinéas plutôt qu'espaces<input type="checkbox" id="indent"></label>
   </div>
   <div id="pageOpts" hidden>
-    <div class="grp"><div class="lab"><span>Zoom</span><span id="zV"></span></div>
+    <div class="grp" id="bdOpts" hidden><div class="lab">Taille des pages</div>
+      <div class="seg wide" id="bdFit" role="group" aria-label="Taille des pages"><button data-v="ecran">Page entière</button><button data-v="largeur">Pleine largeur</button></div></div>
+    <div class="grp" id="zoomGrp"><div class="lab"><span>Zoom</span><span id="zV"></span></div>
       <div class="step"><button id="zM" aria-label="Dézoomer">−</button><input type="range" id="zoom" min="50" max="200" step="10" aria-label="Zoom"><button id="zP" aria-label="Zoomer">+</button></div></div>
-    <label class="tg"><span>Adapter les pages au thème<small>Inverse les couleurs en sombre, teinte en sépia</small></span><input type="checkbox" id="tint"></label>
+    <label class="tg" id="tintRow"><span>Adapter les pages au thème<small>Inverse les couleurs en sombre, teinte en sépia</small></span><input type="checkbox" id="tint"></label>
   </div>
   <label class="tg"><span>Toucher les bords pour tourner<small>Sur écran tactile : gauche recule, droite avance, centre affiche les menus</small></span><input type="checkbox" id="taps"></label>
 </aside>

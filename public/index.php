@@ -23,7 +23,7 @@ function card(array $b, bool $toReader = false): string {
         . '<div class="t">' . e($b['title']) . '</div>'
         . ($author ? '<div class="a">' . e($author) . '</div>' : '')
         . '<div class="bar"><i style="width:' . round($pct * 100) . '%"></i></div>'
-        . '<div class="m">' . $state . ' · ' . ($b['format'] === 'pdf' ? '' : '≈ ') . (int)$b['pages'] . ' p.' . ($by ? ' · ajouté par ' . e($by) : '') . '</div></a>';
+        . '<div class="m">' . $state . ' · ' . (exact_pages($b['format']) ? '' : '≈ ') . (int)$b['pages'] . ' p.' . ($by ? ' · ajouté par ' . e($by) : '') . '</div></a>';
 }
 
 page_head('Livres', ['nav' => 'lib']);
@@ -44,7 +44,7 @@ page_head('Livres', ['nav' => 'lib']);
     <input class="inp" type="search" id="search" placeholder="Rechercher un titre, un auteur" aria-label="Rechercher">
     <select class="inp" id="sort" aria-label="Trier" style="width:auto"><option value="d">Plus récents</option><option value="t">Titre A → Z</option><option value="a">Auteur A → Z</option><option value="y">Année de publication</option></select>
     <label class="btn" for="file"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter des livres</label>
-    <input type="file" id="file" accept=".pdf,.epub,.md,.markdown,.txt,application/pdf,application/epub+zip,text/markdown" multiple hidden>
+    <input type="file" id="file" accept=".pdf,.epub,.cbz,.cbr,.md,.markdown,.txt,application/pdf,application/epub+zip,text/markdown" multiple hidden>
   </div>
   <div class="filters" id="filters" role="group" aria-label="Filtres">
     <label>Genre<select class="inp" id="fGenre"></select></label>
@@ -53,7 +53,7 @@ page_head('Livres', ['nav' => 'lib']);
     <p id="count" aria-live="polite"></p>
     <button type="button" class="linkbtn" id="clear" hidden>Effacer les filtres</button>
   </div>
-  <div id="drop">Glissez des livres ici pour les ajouter à la bibliothèque : PDF, EPUB ou Markdown (.md), jusqu'à <?= MAX_UPLOAD_MB ?> Mo chacun.</div>
+  <div id="drop">Glissez des livres ici pour les ajouter à la bibliothèque : PDF, EPUB, BD (CBZ, CBR) ou Markdown (.md), jusqu'à <?= MAX_UPLOAD_MB ?> Mo chacun.</div>
   <div id="queue"></div>
 
   <?php if (!$books): ?>
@@ -63,4 +63,4 @@ page_head('Livres', ['nav' => 'lib']);
   <p class="empty" id="nores" hidden>Aucun livre ne correspond.</p>
 </main>
 <script>window.CSRF = <?= json_encode(csrf_token()) ?>; window.MAX_MB = <?= MAX_UPLOAD_MB ?>;</script>
-<?php page_foot(['/assets/vendor/pdf.min.js', '/assets/vendor/jszip.min.js', '/assets/vendor/marked.min.js', '/assets/vendor/purify.min.js', '/assets/ebook.js', '/assets/library.js']);
+<?php page_foot(['/assets/vendor/pdf.min.js', '/assets/vendor/jszip.min.js', '/assets/vendor/marked.min.js', '/assets/vendor/purify.min.js', '/assets/ebook.js', '/assets/comic.js', '/assets/library.js']);

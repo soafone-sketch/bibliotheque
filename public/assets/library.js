@@ -81,8 +81,8 @@ $('filters').hidden = !items.length;
 filter();
 
 // envoi
-const cleanName = n => n.replace(/\.(pdf|epub|md|markdown|mdown|mkd|txt)$/i, '').replace(/[\s_]*\(?(z-library|1lib|z-lib).*$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim() || n;
-const kind = f => /\.epub$/i.test(f.name) || f.type === 'application/epub+zip' ? 'epub' : /\.(md|markdown|mdown|mkd|txt)$/i.test(f.name) ? 'md' : /\.pdf$/i.test(f.name) || /pdf$/i.test(f.type) ? 'pdf' : '';
+const cleanName = n => n.replace(/\.(pdf|epub|cbz|cbr|md|markdown|mdown|mkd|txt)$/i, '').replace(/[\s_]*\(?(z-library|1lib|z-lib).*$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim() || n;
+const kind = f => /\.cb[rz]$/i.test(f.name) ? 'bd' : /\.epub$/i.test(f.name) || f.type === 'application/epub+zip' ? 'epub' : /\.(md|markdown|mdown|mkd|txt)$/i.test(f.name) ? 'md' : /\.pdf$/i.test(f.name) || /pdf$/i.test(f.type) ? 'pdf' : '';
 const estPages = chars => Math.max(1, Math.round(chars / 1800));   // ≈ une page de livre
 async function inspect(file) {
   const out = { title: cleanName(file.name), author: '', pages: 0, cover: '', desc: '' };
@@ -98,6 +98,15 @@ async function inspect(file) {
       for (const it of bk.spine) { try { chars += (await bk.text(it.href)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').length; } catch (e) {} }
       out.pages = estPages(chars);
     } catch (e) { /* EPUB abîmé : le serveur vérifiera */ }
+    return out;
+  }
+  if (k === 'bd') {
+    try {
+      const bd = await Comic.inspect(file);
+      // sans ComicInfo.xml, le titre vient du nom du fichier, sans les mentions entre crochets ou finales : « [équipe] … (2010) (Digital) »
+      out.title = bd.title || out.title.replace(/^(\[[^\[\]]*\]\s*)+|(\s*(\([^()]*\)|\[[^\[\]]*\]))+$/g, '') || out.title;
+      out.author = bd.author; out.desc = bd.desc; out.pages = bd.pages; out.cover = bd.cover;
+    } catch (e) { /* archive abîmée : le serveur vérifiera */ }
     return out;
   }
   if (k === 'md' && window.Ebook) {
@@ -147,12 +156,17 @@ function send(file, meta, r) {
 let added = 0; const fresh = [];
 async function upload(files) {
   const all = [...files], list = all.filter(kind);
-  all.filter(f => !kind(f)).forEach(f => { const r = row(f.name); r.el.classList.add('err'); r.msg.textContent = 'Format non pris en charge (PDF, EPUB ou .md)'; });
+  all.filter(f => !kind(f)).forEach(f => { const r = row(f.name); r.el.classList.add('err'); r.msg.textContent = 'Format non pris en charge (PDF, EPUB, CBZ, CBR ou .md)'; });
   if (!list.length) return;
-  for (const f of list) {
+  for (let f of list) {
     const r = row(cleanName(f.name));
     if (f.size > window.MAX_MB * 1048576) { r.el.classList.add('err'); r.msg.textContent = `Trop gros (max ${window.MAX_MB} Mo)`; continue; }
     r.msg.textContent = 'Lecture…';
+    if (kind(f) === 'bd') {   // les CBR deviennent des CBZ ici, sans perte
+      try { f = await Comic.prepare(f, t => { r.msg.textContent = t; }); } catch (e) { r.el.classList.add('err'); r.msg.textContent = e.message; continue; }
+      if (f.size > window.MAX_MB * 1048576) { r.el.classList.add('err'); r.msg.textContent = `Trop gros une fois converti (max ${window.MAX_MB} Mo)`; continue; }
+      r.msg.textContent = 'Lecture…';
+    }
     const meta = await inspect(f);
     r.el.querySelector('span').textContent = meta.title;
     const j = await send(f, meta, r);
