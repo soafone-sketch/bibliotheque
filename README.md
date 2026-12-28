@@ -10,6 +10,8 @@ Une bibliothèque de livres numériques à installer chez soi : on y dépose des
 
 L'interface est en français.
 
+![Page d'accueil de la bibliothèque : les lectures en cours, puis tous les livres avec leur couverture](docs/bibliotheque.webp)
+
 ## Sommaire
 
 1. [Ce qu'il faut avoir](#1-ce-quil-faut-avoir)
@@ -92,13 +94,23 @@ Les deux lignes, `web` et `db`, doivent indiquer `Up`, puis `healthy` au bout d'
 
 Ouvrez `http://localhost:8088` (ou l'adresse mise dans `APP_URL`). La page « Bienvenue » demande votre nom, votre e-mail et un mot de passe d'au moins 10 caractères.
 
+<img src="docs/installation.webp" width="420" alt="Page « Bienvenue » : nom, e-mail, mot de passe et bouton Créer le compte">
+
 > **Faites-le tout de suite après l'installation**, et avant d'ouvrir l'accès depuis internet : tant que ce compte n'existe pas, la première personne qui ouvre la page peut le créer à votre place.
 
 ## 4. Ajouter des livres et des lecteurs
 
 **Des livres** : sur la page d'accueil, cliquez sur **Ajouter des livres** ou glissez-y vos fichiers PDF, EPUB ou `.md`. Gardez la page ouverte jusqu'à la fin : la fiche de chaque livre est cherchée juste après l'envoi. Si elle est fausse ou incomplète, ouvrez le livre, puis **Modifier la fiche**. Les champs corrigés à la main ne sont plus remplacés automatiquement.
 
+![Fiche d'un livre : couverture, auteur, genre, date, résumé et bouton Reprendre la lecture](docs/fiche.webp)
+
+Pendant la lecture, le bouton **Aa** en haut à droite règle le thème, la police, la taille et la largeur du texte.
+
+![Page de lecture en thème sépia, avec le panneau de réglages ouvert](docs/lecture.webp)
+
 **Des lecteurs** : dans **Administration**, créez un compte avec l'e-mail de la personne. Sans envoi d'e-mails configuré, un lien s'affiche en haut de la page : transmettez-le vous-même. Il est valable 7 jours et permet de choisir son mot de passe.
+
+![Administration : le lien d'invitation en haut, la création de compte à gauche, la liste des comptes à droite](docs/administration.webp)
 
 Tous les lecteurs voient tous les livres et peuvent en ajouter. Chacun a sa propre progression. Seuls l'administrateur et la personne qui a ajouté un livre peuvent en modifier la fiche.
 
@@ -118,6 +130,8 @@ Demandez à votre box de toujours donner la même adresse à cette machine (« b
 ### Avec l'application Android
 
 L'application affiche la bibliothèque en plein écran, garde l'écran allumé pendant la lecture et ajoute un livre avec le bouton « Partager » du téléphone. Elle demande Android 7 ou plus récent et une connexion au serveur : les livres ne se lisent pas hors ligne.
+
+![L'application sur téléphone : écran de connexion, bibliothèque et lecture](docs/application.webp)
 
 1. Sur le téléphone, ouvrez le site, puis **Mon compte** et **Installer l'application**. Le même fichier est dans ce dépôt : [android/bibliotheque.apk](android/bibliotheque.apk).
 2. Ouvrez le fichier téléchargé. Android demande d'autoriser l'installation et signale que l'application ne vient pas du Play Store : c'est normal.
