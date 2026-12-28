@@ -1,0 +1,31 @@
+<div id="scrim" hidden></div>
+<aside class="sheet" id="settings" hidden aria-label="Réglages d'affichage">
+  <div class="grp"><div class="lab">Thème</div>
+    <div class="skins" id="skins">
+      <button data-v="auto" style="background:linear-gradient(135deg,#fbfaf7 50%,#1b1c1e 50%);color:#777"><b>Aa</b>Auto</button>
+      <button data-v="light" style="background:#fbfaf7;color:#1f1d1a"><b>Aa</b>Clair</button>
+      <button data-v="sepia" style="background:#f3ead6;color:#3a2e21"><b>Aa</b>Sépia</button>
+      <button data-v="dark" style="background:#1b1c1e;color:#dcd7ce"><b>Aa</b>Sombre</button>
+      <button data-v="night" style="background:#000;color:#a9a39a"><b>Aa</b>Nuit</button>
+    </div>
+  </div>
+  <div id="textOpts">
+    <div class="grp"><div class="lab">Police</div><div class="fonts" id="fonts"></div></div>
+    <div class="grp"><div class="lab"><span>Taille</span><span id="fsV"></span></div>
+      <div class="step"><button id="fsM" aria-label="Plus petit">A−</button><input type="range" id="fs" min="14" max="32" step="1" aria-label="Taille du texte"><button id="fsP" aria-label="Plus grand">A+</button></div></div>
+    <div class="grp"><div class="lab"><span>Interligne</span><span id="lhV"></span></div>
+      <div class="step"><input type="range" id="lh" min="1.3" max="2.1" step="0.05" aria-label="Interligne"></div></div>
+    <div class="grp"><div class="lab"><span>Largeur du texte</span><span id="mwV"></span></div>
+      <div class="step"><input type="range" id="mw" min="24" max="52" step="1" aria-label="Largeur de la colonne"></div></div>
+    <label class="tg">Texte justifié et césure<input type="checkbox" id="just"></label>
+    <label class="tg">Alinéas plutôt qu'espaces<input type="checkbox" id="indent"></label>
+  </div>
+  <div id="pageOpts" hidden>
+    <div class="grp"><div class="lab"><span>Zoom</span><span id="zV"></span></div>
+      <div class="step"><button id="zM" aria-label="Dézoomer">−</button><input type="range" id="zoom" min="50" max="200" step="10" aria-label="Zoom"><button id="zP" aria-label="Zoomer">+</button></div></div>
+    <label class="tg"><span>Adapter les pages au thème<small>Inverse les couleurs en sombre, teinte en sépia</small></span><input type="checkbox" id="tint"></label>
+  </div>
+  <label class="tg"><span>Toucher les bords pour tourner<small>Sur écran tactile : gauche recule, droite avance, centre affiche les menus</small></span><input type="checkbox" id="taps"></label>
+</aside>
+<aside class="sheet" id="toc" hidden aria-label="Sommaire"></aside>
+

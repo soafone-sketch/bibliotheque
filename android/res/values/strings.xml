@@ -1,0 +1,18 @@
+<resources>
+  <string name="app_name">Bibliothèque</string>
+  <string name="share_label">Ajouter à la Bibliothèque</string>
+  <string name="offline_title">Connexion impossible</string>
+  <string name="offline_text">La bibliothèque ne répond pas. Vérifiez votre connexion internet, puis réessayez.</string>
+  <string name="retry">Réessayer</string>
+  <string name="change_server">Changer de serveur</string>
+  <string name="login_text">Connectez-vous au serveur de votre bibliothèque.</string>
+  <string name="login_server">Adresse du serveur</string>
+  <string name="login_server_hint">livres.exemple.fr</string>
+  <string name="login_email">E-mail</string>
+  <string name="login_password">Mot de passe</string>
+  <string name="login_connect">Se connecter</string>
+  <string name="login_busy">Connexion…</string>
+  <string name="login_forgot">Mot de passe oublié ?</string>
+  <string name="login_missing">Remplissez l\'adresse, l\'e-mail et le mot de passe.</string>
+  <string name="login_missing_server">Indiquez d\'abord l\'adresse du serveur.</string>
+</resources>

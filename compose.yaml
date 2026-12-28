@@ -1,0 +1,53 @@
+name: bibliotheque
+
+services:
+  web:
+    build: .
+    image: bibliotheque:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8088}:80"
+    environment:
+      APP_NAME: ${APP_NAME:-Bibliothèque}
+      APP_URL: ${APP_URL:-http://localhost:8088}
+      TZ: ${TZ:-Europe/Paris}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-300}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      DB_HOST: db
+      DB_NAME: books
+      DB_USER: books
+      DB_PASSWORD: ${DB_PASSWORD:?Copiez .env.example en .env puis choisissez DB_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-tls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      GOOGLE_BOOKS_KEY: ${GOOGLE_BOOKS_KEY:-}
+    volumes:
+      - "${BOOKS_PATH:-./data}:/data"
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      MARIADB_DATABASE: books
+      MARIADB_USER: books
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Copiez .env.example en .env puis choisissez DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  db:
